@@ -1,0 +1,6 @@
+{
+  "name": "Summit Roofing Co.",
+  "description": "Summit Roofing Co. builds documented roof assemblies for homes and commercial buildings across Denver and the Front Range. Inspections, replacement, repair, storm restoration.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
