@@ -11,11 +11,20 @@ import {
 } from '@/data/roofing';
 import { padZero } from '@/lib/validation';
 import type { LegalKind, ServiceSlug } from '@/types/roofing';
+import dynamic from 'next/dynamic';
 import { useSite } from '@/components/providers/SiteContext';
-import EstimateFlow from '@/components/forms/EstimateFlow';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import GradedImage from '@/components/ui/GradedImage';
 import { IconDoc, IconPhone, IconX } from '@/components/ui/SummitIcons';
+
+const EstimateFlow = dynamic(() => import('@/components/forms/EstimateFlow'), {
+  loading: () => (
+    <div className="py-16 text-center font-mono text-xs uppercase tracking-widest text-zinc-500">
+      Loading estimate calculation module...
+    </div>
+  ),
+  ssr: false,
+});
 
 export default function ModalRoot() {
   const {
