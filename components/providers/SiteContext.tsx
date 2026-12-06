@@ -10,6 +10,7 @@ import React, {
   useState,
 } from 'react';
 import { PROJECTS, SERVICES } from '@/data/roofing';
+import { MOBILE_INDEX_MAX_WIDTH } from '@/lib/navigation';
 import { isElementInRevealRange } from '@/lib/reveal';
 import { parseHashRoute } from '@/lib/validation';
 import type {
@@ -31,6 +32,7 @@ interface SiteContextValue {
   closeModal: () => void;
   menuOpen: boolean;
   setMenuOpen: (open: boolean) => void;
+  toggleMenu: () => void;
   workFilter: ProjectFilter;
   setWorkFilter: (filter: ProjectFilter) => void;
   activeSection: string;
@@ -60,6 +62,7 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
     if (lockCountRef.current === 1) {
       const sw = window.innerWidth - document.documentElement.clientWidth;
       document.documentElement.style.setProperty('--sbw', `${sw}px`);
+      document.documentElement.style.overflow = 'hidden';
       document.body.style.overflow = 'hidden';
       document.body.style.paddingRight = `${sw}px`;
     }
@@ -69,6 +72,7 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
     if (lockCountRef.current > 0) {
       lockCountRef.current -= 1;
       if (lockCountRef.current === 0) {
+        document.documentElement.style.overflow = '';
         document.body.style.overflow = '';
         document.body.style.paddingRight = '';
         document.documentElement.style.setProperty('--sbw', '0px');
@@ -91,6 +95,23 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
     [pathname],
   );
 
+  const toggleMenu = useCallback(() => {
+    setMenuOpenPath((prev) => (prev === pathname ? null : pathname));
+  }, [pathname]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia(`(min-width: ${MOBILE_INDEX_MAX_WIDTH + 1}px)`);
+    const handleMediaChange = (e: MediaQueryListEvent | MediaQueryList) => {
+      if (e.matches) {
+        setMenuOpenPath(null);
+      }
+    };
+    handleMediaChange(mq);
+    mq.addEventListener('change', handleMediaChange);
+    return () => mq.removeEventListener('change', handleMediaChange);
+  }, []);
+
   useEffect(() => {
     if (menuOpen && !menuLockedRef.current) {
       menuLockedRef.current = true;
@@ -105,6 +126,7 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
 
   const openModalState = useCallback(
     (next: ModalRouteState) => {
+      setMenuOpen(false);
       setModal((prev) => {
         if (!prev) {
           lockScroll();
@@ -113,7 +135,7 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
         return next;
       });
     },
-    [lockScroll],
+    [lockScroll, setMenuOpen],
   );
 
   const closeModal = useCallback(() => {
@@ -297,6 +319,7 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
         closeModal,
         menuOpen,
         setMenuOpen,
+        toggleMenu,
         workFilter,
         setWorkFilter,
         activeSection,

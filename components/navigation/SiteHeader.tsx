@@ -2,15 +2,19 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   INDEX_NAV_ITEMS,
   SERVICE_LIST,
   SITE_INFO,
 } from '@/data/roofing';
+import {
+  extractSamePageHash,
+  resolveIndexNavTarget,
+} from '@/lib/navigation';
 import { useSite } from '@/components/providers/SiteContext';
 import { ButtonLink } from '@/components/ui/Button';
-import { IconPhone, SummitLogoMark } from '@/components/ui/SummitIcons';
+import { IconPhone, IconX, SummitLogoMark } from '@/components/ui/SummitIcons';
 
 const TOP_LINKS = [
   { id: 'services', label: 'Services', pageHref: '/services', homeHash: '/#services' },
@@ -40,15 +44,26 @@ export default function SiteHeader() {
   const {
     menuOpen,
     setMenuOpen,
+    toggleMenu,
     openEstimateSheet,
     activeSection,
     setActiveSection,
   } = useSite();
 
   const [scrolled, setScrolled] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
   const indexBtnRef = useRef<HTMLButtonElement>(null);
   const overlayRef = useRef<HTMLElement>(null);
-  const lastFocusRef = useRef<HTMLElement | null>(null);
+  const restoreFocusRef = useRef(false);
+  const openedViaKeyboardRef = useRef(false);
+
+  const closeMenu = useCallback(
+    (restoreFocus: boolean) => {
+      restoreFocusRef.current = restoreFocus;
+      setMenuOpen(false);
+    },
+    [setMenuOpen],
+  );
 
   useEffect(() => {
     let ticking = false;
@@ -91,25 +106,30 @@ export default function SiteHeader() {
 
   useEffect(() => {
     if (menuOpen) {
-      lastFocusRef.current = document.activeElement as HTMLElement | null;
-      const timer = setTimeout(() => {
-        const first =
-          overlayRef.current?.querySelector<HTMLElement>('.index-link');
-        first?.focus();
-      }, 220);
-      return () => clearTimeout(timer);
+      if (openedViaKeyboardRef.current) {
+        const timer = setTimeout(() => {
+          const first =
+            overlayRef.current?.querySelector<HTMLElement>('.index-link');
+          first?.focus({ preventScroll: true });
+        }, 60);
+        return () => clearTimeout(timer);
+      }
+      return;
     }
-    if (lastFocusRef.current && document.contains(lastFocusRef.current)) {
-      lastFocusRef.current.focus();
-      lastFocusRef.current = null;
+
+    openedViaKeyboardRef.current = false;
+    if (restoreFocusRef.current && indexBtnRef.current) {
+      indexBtnRef.current.focus({ preventScroll: true });
     }
+    restoreFocusRef.current = false;
   }, [menuOpen]);
 
   useEffect(() => {
     if (!menuOpen) return;
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setMenuOpen(false);
+        closeMenu(true);
         return;
       }
       if (e.key === 'Tab' && overlayRef.current) {
@@ -133,32 +153,93 @@ export default function SiteHeader() {
         }
       }
     };
+
     document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [menuOpen, setMenuOpen]);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [menuOpen, closeMenu]);
+
+  const handleToggleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      openedViaKeyboardRef.current = true;
+    }
+  };
+
+  const handleToggleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    // e.detail === 0 indicates keyboard activation
+    openedViaKeyboardRef.current = e.detail === 0;
+    restoreFocusRef.current = false;
+    toggleMenu();
+  };
 
   const handleEstimateClick = (e: React.MouseEvent) => {
     if (pathname === '/') {
       e.preventDefault();
-      setMenuOpen(false);
+      closeMenu(false);
       openEstimateSheet();
     } else {
-      setMenuOpen(false);
+      closeMenu(false);
+    }
+  };
+
+  const handleIndexNavigation = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    href: string,
+  ) => {
+    const hashId = extractSamePageHash(href, pathname);
+    closeMenu(false);
+
+    if (hashId) {
+      const targetEl = document.getElementById(hashId);
+      if (targetEl) {
+        e.preventDefault();
+        const reduceMotion = window.matchMedia(
+          '(prefers-reduced-motion: reduce)',
+        ).matches;
+        const targetHash = `#${hashId}`;
+        if (window.location.hash !== targetHash) {
+          window.history.pushState(null, '', `${pathname}${targetHash}`);
+        }
+        window.requestAnimationFrame(() => {
+          window.setTimeout(() => {
+            targetEl.scrollIntoView({
+              behavior: reduceMotion ? 'auto' : 'smooth',
+              block: 'start',
+            });
+          }, 30);
+        });
+      }
     }
   };
 
   return (
     <>
       <header
+        ref={headerRef}
         className={`site-header${scrolled ? ' scrolled' : ''}`}
         id="siteHeader"
+        onClick={(e) => {
+          if (!menuOpen) return;
+          const target = e.target as HTMLElement | null;
+          if (target && !target.closest('a, button')) {
+            closeMenu(false);
+          }
+        }}
       >
         <div className="header-inner">
           <Link
             className="brand-mark"
             href={pathname === '/' ? '#top' : '/'}
             aria-label="Summit Roofing Co. home"
-            onClick={() => setMenuOpen(false)}
+            onClick={(e) => {
+              if (menuOpen) {
+                handleIndexNavigation(e, pathname === '/' ? '#top' : '/');
+              } else {
+                closeMenu(false);
+              }
+            }}
           >
             <SummitLogoMark />
             <span className="logo-text">
@@ -206,7 +287,9 @@ export default function SiteHeader() {
               id="indexBtn"
               aria-expanded={menuOpen}
               aria-controls="indexOverlay"
-              onClick={() => setMenuOpen(!menuOpen)}
+              aria-label={menuOpen ? 'Close site index' : 'Open site index'}
+              onKeyDown={handleToggleKeyDown}
+              onClick={handleToggleClick}
             >
               <span className="index-gable" aria-hidden="true" />
               Index
@@ -230,30 +313,52 @@ export default function SiteHeader() {
         id="indexOverlay"
         aria-hidden={!menuOpen}
         aria-label="Site index"
+        onClick={(e) => {
+          const target = e.target as HTMLElement | null;
+          if (
+            target &&
+            !target.closest('.index-nav, .index-side, .index-head-row')
+          ) {
+            closeMenu(false);
+          }
+        }}
       >
         <div className="index-inner">
           <div>
-            <p className="index-sheet-head">Drawing Sheet Index · Denver &amp; Front Range</p>
+            <div className="index-head-row">
+              <p className="index-sheet-head">
+                Drawing Sheet Index · Denver &amp; Front Range
+              </p>
+              <button
+                type="button"
+                className="index-close-btn"
+                aria-label="Close site index"
+                tabIndex={menuOpen ? undefined : -1}
+                onClick={() => closeMenu(true)}
+              >
+                <span>Close</span>
+                <IconX />
+              </button>
+            </div>
             <div className="index-nav">
               {INDEX_NAV_ITEMS.map((item) => {
-                const isHome = pathname === '/';
-                const hasHomeSection = item.id !== 'storm';
-                const href = isHome && hasHomeSection ? `#${item.id}` : item.pageHref;
-                const basePath = item.pageHref.split('#')[0];
-                const isActive = isHome
-                  ? activeSection === item.id
-                  : Boolean(basePath) && pathname.startsWith(basePath);
+                const { href, tagLabel, isActive } = resolveIndexNavTarget(
+                  item,
+                  pathname,
+                  activeSection,
+                );
 
                 return (
                   <Link
                     key={item.id}
                     className={`index-link${isActive ? ' active' : ''}`}
                     href={href}
-                    onClick={() => setMenuOpen(false)}
+                    tabIndex={menuOpen ? undefined : -1}
+                    onClick={(e) => handleIndexNavigation(e, href)}
                   >
                     <em>S-{item.code}</em>
                     <span>{item.label}</span>
-                    <small>{isHome && hasHomeSection ? 'Section' : 'Sheet'}</small>
+                    <small>{tagLabel}</small>
                   </Link>
                 );
               })}
@@ -268,7 +373,8 @@ export default function SiteHeader() {
                   <Link
                     key={svc.key}
                     href={`/services/${svc.key}`}
-                    onClick={() => setMenuOpen(false)}
+                    tabIndex={menuOpen ? undefined : -1}
+                    onClick={() => closeMenu(false)}
                   >
                     {svc.title} <span>{svc.code}</span>
                   </Link>
@@ -281,13 +387,19 @@ export default function SiteHeader() {
                 <i aria-hidden="true" />
                 Storm line, 24/7
               </em>
-              <a href={SITE_INFO.phoneHref}>{SITE_INFO.phoneDisplay}</a>
+              <a
+                href={SITE_INFO.phoneHref}
+                tabIndex={menuOpen ? undefined : -1}
+              >
+                {SITE_INFO.phoneDisplay}
+              </a>
             </div>
 
             <ButtonLink
               variant="primary"
               block
               href="/free-estimate"
+              tabIndex={menuOpen ? undefined : -1}
               onClick={handleEstimateClick}
             >
               Request a Free Estimate
