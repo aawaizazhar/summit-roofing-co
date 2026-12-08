@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import React, { useState } from 'react';
-import { REGIONS, SITE_INFO } from '@/data/roofing';
+import { REGIONS } from '@/data/regions';
+import { SITE_INFO } from '@/data/site-shell';
 import {
   getNextInspectionDate,
   isServedZip,

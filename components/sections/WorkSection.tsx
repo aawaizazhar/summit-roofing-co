@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import React, { useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import React, { Suspense, useEffect, useState } from 'react';
 import { PROJECTS } from '@/data/roofing';
 import { padZero } from '@/lib/validation';
 import type { ProjectFilter, ProjectItem } from '@/types/roofing';
@@ -124,7 +125,7 @@ function ShingleCard({
               style={{
                 left: `${lensPos.x}px`,
                 top: `${lensPos.y}px`,
-                backgroundImage: `url(${proj.img})`,
+                backgroundImage: `url(/_next/image?url=${encodeURIComponent(proj.img)}&w=1080&q=75)`,
                 backgroundSize: '230% 230%',
                 backgroundPosition: `${lensPos.pctX}% ${lensPos.pctY}%`,
               }}
@@ -199,20 +200,38 @@ function ShingleCard({
   );
 }
 
-export default function WorkSection({
-  directLinks = false,
-  initialFilter,
+const VALID_FILTERS: ProjectFilter[] = [
+  'all',
+  'residential',
+  'commercial',
+  'restoration',
+];
+
+function WorkFilterUrlSync({
+  setWorkFilter,
 }: {
-  directLinks?: boolean;
-  initialFilter?: ProjectFilter;
+  setWorkFilter: (filter: ProjectFilter) => void;
 }) {
-  const { workFilter, setWorkFilter, openProjectSheet } = useSite();
+  const searchParams = useSearchParams();
+  const filterParam = searchParams.get('filter');
 
   useEffect(() => {
-    if (initialFilter) {
-      setWorkFilter(initialFilter);
+    if (filterParam && VALID_FILTERS.includes(filterParam as ProjectFilter)) {
+      setWorkFilter(filterParam as ProjectFilter);
     }
-  }, [initialFilter, setWorkFilter]);
+  }, [filterParam, setWorkFilter]);
+
+  return null;
+}
+
+export default function WorkSection({
+  directLinks = false,
+  syncUrlFilter = false,
+}: {
+  directLinks?: boolean;
+  syncUrlFilter?: boolean;
+}) {
+  const { workFilter, setWorkFilter, openProjectSheet } = useSite();
 
   const filtered = PROJECTS.filter(
     (p) => workFilter === 'all' || p.catKey === workFilter,
@@ -226,6 +245,11 @@ export default function WorkSection({
       id="work"
       aria-labelledby="workTitle"
     >
+      {syncUrlFilter ? (
+        <Suspense fallback={null}>
+          <WorkFilterUrlSync setWorkFilter={setWorkFilter} />
+        </Suspense>
+      ) : null}
       <div className="container">
         <div className="section-head">
           <div>

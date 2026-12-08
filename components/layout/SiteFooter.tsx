@@ -1,8 +1,9 @@
-'use client';
-
 import Link from 'next/link';
-import { SERVICE_LIST, SITE_INFO } from '@/data/roofing';
-import { useSite } from '@/components/providers/SiteContext';
+import { SERVICE_NAV_LIST, SITE_INFO } from '@/data/site-shell';
+import {
+  FooterLegalButtons,
+  FooterReferencesLink,
+} from '@/components/ui/FooterInteractive';
 import {
   IconMail,
   IconPhone,
@@ -23,8 +24,6 @@ const FOOTER_INDEX_LINKS = [
 ];
 
 export default function SiteFooter() {
-  const { openLegalSheet, openEstimateSheet } = useSite();
-
   return (
     <footer className="footer" id="contact">
       <div className="container">
@@ -57,7 +56,13 @@ export default function SiteFooter() {
                 </small>
               </span>
             </Link>
-            <p style={{ color: 'var(--chalk-muted)', fontSize: '0.925rem', lineHeight: 1.6 }}>
+            <p
+              style={{
+                color: 'var(--chalk-muted)',
+                fontSize: '0.925rem',
+                lineHeight: 1.6,
+              }}
+            >
               Residential and commercial roofing across Denver and the Front
               Range. Inspected thoroughly, specified precisely, documented
               completely.
@@ -89,23 +94,13 @@ export default function SiteFooter() {
           <div className="f-col">
             <h3>Service specs</h3>
             <ul>
-              {SERVICE_LIST.map((svc) => (
+              {SERVICE_NAV_LIST.map((svc) => (
                 <li key={svc.key}>
                   <Link href={`/services/${svc.key}`}>{svc.title}</Link>
                 </li>
               ))}
               <li>
-                <Link
-                  href="/free-estimate?intent=references"
-                  onClick={(e) => {
-                    if (window.location.pathname === '/') {
-                      e.preventDefault();
-                      openEstimateSheet({ intent: 'references' });
-                    }
-                  }}
-                >
-                  Request References
-                </Link>
+                <FooterReferencesLink />
               </li>
             </ul>
           </div>
@@ -149,17 +144,7 @@ export default function SiteFooter() {
 
         <div className="footer-bottom">
           <span>© 2026 {SITE_INFO.name} All rights reserved.</span>
-          <span className="fb-links">
-            <button type="button" onClick={() => openLegalSheet('privacy')}>
-              Privacy
-            </button>
-            <button type="button" onClick={() => openLegalSheet('terms')}>
-              Terms
-            </button>
-            <button type="button" onClick={() => openLegalSheet('notice')}>
-              Demo Notice
-            </button>
-          </span>
+          <FooterLegalButtons />
         </div>
       </div>
     </footer>

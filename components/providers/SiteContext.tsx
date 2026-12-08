@@ -6,12 +6,12 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from 'react';
-import { PROJECTS, SERVICES } from '@/data/roofing';
+import { VALID_PROJECT_KEYS, VALID_SERVICE_KEYS } from '@/data/site-shell';
 import { MOBILE_INDEX_MAX_WIDTH } from '@/lib/navigation';
-import { isElementInRevealRange } from '@/lib/reveal';
 import { parseHashRoute } from '@/lib/validation';
 import type {
   LegalKind,
@@ -35,12 +35,18 @@ interface SiteContextValue {
   toggleMenu: () => void;
   workFilter: ProjectFilter;
   setWorkFilter: (filter: ProjectFilter) => void;
-  activeSection: string;
-  setActiveSection: (id: string) => void;
   navigateToRelatedWork: (filter: ProjectFilter) => void;
 }
 
+interface ActiveSectionContextValue {
+  activeSection: string;
+  setActiveSection: (id: string) => void;
+}
+
 const SiteContext = createContext<SiteContextValue | null>(null);
+const ActiveSectionContext = createContext<ActiveSectionContextValue | null>(
+  null,
+);
 
 export function SiteProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -102,12 +108,11 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const mq = window.matchMedia(`(min-width: ${MOBILE_INDEX_MAX_WIDTH + 1}px)`);
-    const handleMediaChange = (e: MediaQueryListEvent | MediaQueryList) => {
+    const handleMediaChange = (e: MediaQueryListEvent) => {
       if (e.matches) {
         setMenuOpenPath(null);
       }
     };
-    handleMediaChange(mq);
     mq.addEventListener('change', handleMediaChange);
     return () => mq.removeEventListener('change', handleMediaChange);
   }, []);
@@ -157,7 +162,7 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
 
   const openServiceSheet = useCallback(
     (key: ServiceSlug) => {
-      if (!(key in SERVICES)) return;
+      if (!VALID_SERVICE_KEYS.has(key)) return;
       if (typeof window !== 'undefined') {
         window.history.replaceState(null, '', `#/service/${key}`);
       }
@@ -168,7 +173,7 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
 
   const openProjectSheet = useCallback(
     (key: string) => {
-      if (!PROJECTS.some((p) => p.key === key)) return;
+      if (!VALID_PROJECT_KEYS.has(key)) return;
       if (typeof window !== 'undefined') {
         window.history.replaceState(null, '', `#/project/${key}`);
       }
@@ -222,10 +227,12 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
   // Hash routing support for #/service/..., #/project/..., #/estimate?...
   useEffect(() => {
     const handleHash = () => {
-      const parsed = parseHashRoute(window.location.hash);
-      if (parsed) {
-        openModalState(parsed);
-      } else if (window.location.hash === '' || !window.location.hash.startsWith('#/')) {
+      if (window.location.hash.startsWith('#/')) {
+        const parsed = parseHashRoute(window.location.hash);
+        if (parsed) {
+          openModalState(parsed);
+        }
+      } else {
         setModal((prev) => {
           if (prev && prev.type !== 'legal' && prev.type !== 'sample') {
             unlockScroll();
@@ -236,98 +243,109 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
         });
       }
     };
-    handleHash();
+    if (window.location.hash.startsWith('#/')) {
+      handleHash();
+    }
     window.addEventListener('hashchange', handleHash);
     return () => window.removeEventListener('hashchange', handleHash);
   }, [openModalState, unlockScroll]);
 
   // Global scroll accent observer across route transitions (content remains visible by default)
   useEffect(() => {
-    document.documentElement.classList.add('js-enabled');
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const staggerParents = Array.from(
-      document.querySelectorAll('[data-stagger]'),
-    );
-    staggerParents.forEach((parent) => {
-      const kids = Array.from(parent.querySelectorAll<HTMLElement>('[data-reveal]'));
-      kids.forEach((el, i) => {
-        el.style.setProperty('--rd', `${Math.min(i * 60, 320)}ms`);
-      });
-    });
-
-    const revealEls = Array.from(
-      document.querySelectorAll<HTMLElement>('[data-reveal]'),
-    );
     if (reduce || !('IntersectionObserver' in window)) {
-      revealEls.forEach((el) => el.classList.add('revealed'));
       return;
     }
 
-    const revealVisible = () => {
-      const vh = window.innerHeight || document.documentElement.clientHeight || 900;
-      revealEls.forEach((el) => {
-        if (!el.classList.contains('revealed')) {
-          const rect = el.getBoundingClientRect();
-          if (isElementInRevealRange(rect.top, vh, 140)) {
-            el.classList.add('revealed');
-          }
+    let io: IntersectionObserver | null = null;
+    const raf = window.requestAnimationFrame(() => {
+      const revealEls = document.querySelectorAll<HTMLElement>('[data-reveal]');
+      if (!revealEls.length) return;
+
+      const foldBottom = window.innerHeight * 0.92;
+      const belowFold: HTMLElement[] = [];
+      for (const el of revealEls) {
+        if (
+          !el.classList.contains('revealed') &&
+          el.getBoundingClientRect().top > foldBottom
+        ) {
+          belowFold.push(el);
         }
-      });
-    };
+      }
+      if (!belowFold.length) return;
 
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('revealed');
-            io.unobserve(entry.target);
+      io = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('revealed');
+              io?.unobserve(entry.target);
+            }
           }
-        });
-      },
-      { threshold: 0.01, rootMargin: '140px 0px 140px 0px' },
-    );
+        },
+        { threshold: 0.01, rootMargin: '120px 0px 120px 0px' },
+      );
 
-    revealEls.forEach((el) => {
-      if (!el.classList.contains('revealed')) {
+      for (const el of belowFold) {
         io.observe(el);
       }
     });
 
-    const rafId = window.requestAnimationFrame(revealVisible);
-    // Capture-phase listener catches nested scroll containers inside embedded preview frames
-    window.addEventListener('scroll', revealVisible, { passive: true, capture: true });
-    window.addEventListener('resize', revealVisible, { passive: true });
     return () => {
-      window.cancelAnimationFrame(rafId);
-      io.disconnect();
-      window.removeEventListener('scroll', revealVisible, { capture: true });
-      window.removeEventListener('resize', revealVisible);
+      window.cancelAnimationFrame(raf);
+      io?.disconnect();
     };
   }, [pathname]);
 
+  const siteContextValue = useMemo<SiteContextValue>(
+    () => ({
+      toastMessage,
+      showToast,
+      modal,
+      openServiceSheet,
+      openProjectSheet,
+      openEstimateSheet,
+      openSampleReport,
+      openLegalSheet,
+      closeModal,
+      menuOpen,
+      setMenuOpen,
+      toggleMenu,
+      workFilter,
+      setWorkFilter,
+      navigateToRelatedWork,
+    }),
+    [
+      toastMessage,
+      showToast,
+      modal,
+      openServiceSheet,
+      openProjectSheet,
+      openEstimateSheet,
+      openSampleReport,
+      openLegalSheet,
+      closeModal,
+      menuOpen,
+      setMenuOpen,
+      toggleMenu,
+      workFilter,
+      navigateToRelatedWork,
+    ],
+  );
+
+  const activeSectionValue = useMemo<ActiveSectionContextValue>(
+    () => ({
+      activeSection,
+      setActiveSection,
+    }),
+    [activeSection],
+  );
+
   return (
-    <SiteContext.Provider
-      value={{
-        toastMessage,
-        showToast,
-        modal,
-        openServiceSheet,
-        openProjectSheet,
-        openEstimateSheet,
-        openSampleReport,
-        openLegalSheet,
-        closeModal,
-        menuOpen,
-        setMenuOpen,
-        toggleMenu,
-        workFilter,
-        setWorkFilter,
-        activeSection,
-        setActiveSection,
-        navigateToRelatedWork,
-      }}
-    >
-      {children}
+    <SiteContext.Provider value={siteContextValue}>
+      <ActiveSectionContext.Provider value={activeSectionValue}>
+        {children}
+      </ActiveSectionContext.Provider>
     </SiteContext.Provider>
   );
 }
@@ -335,5 +353,13 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
 export function useSite() {
   const ctx = useContext(SiteContext);
   if (!ctx) throw new Error('useSite must be used inside SiteProvider');
+  return ctx;
+}
+
+export function useActiveSection() {
+  const ctx = useContext(ActiveSectionContext);
+  if (!ctx) {
+    throw new Error('useActiveSection must be used inside SiteProvider');
+  }
   return ctx;
 }

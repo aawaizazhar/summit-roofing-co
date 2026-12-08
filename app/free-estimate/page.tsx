@@ -1,8 +1,8 @@
-import EstimateFlow from '@/components/forms/EstimateFlow';
+import EstimatePageClient from '@/components/forms/EstimatePageClient';
 import Breadcrumbs from '@/components/ui/Breadcrumbs';
 import { ButtonLink } from '@/components/ui/Button';
 import { IconClock, IconPhone, IconShield } from '@/components/ui/SummitIcons';
-import { SITE_INFO } from '@/data/roofing';
+import { SITE_INFO } from '@/data/site-shell';
 import { buildPageMetadata, getBreadcrumbJsonLd } from '@/lib/seo';
 
 export const metadata = buildPageMetadata({
@@ -12,18 +12,7 @@ export const metadata = buildPageMetadata({
   path: '/free-estimate',
 });
 
-export default async function FreeEstimatePage({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
-  const rawParams = await searchParams;
-  const initialParams: Record<string, string> = {};
-  for (const [k, v] of Object.entries(rawParams)) {
-    if (typeof v === 'string') initialParams[k] = v;
-    else if (Array.isArray(v) && typeof v[0] === 'string')
-      initialParams[k] = v[0];
-  }
+export default function FreeEstimatePage() {
 
   const breadcrumbLd = getBreadcrumbJsonLd([
     { name: 'Home', item: '/' },
@@ -55,7 +44,7 @@ export default async function FreeEstimatePage({
       <section className="section">
         <div className="container sub-grid-2">
           <div className="sub-card" style={{ padding: 0 }}>
-            <EstimateFlow initialParams={initialParams} standalone />
+            <EstimatePageClient />
           </div>
 
           <aside style={{ display: 'grid', gap: 22 }}>

@@ -1,6 +1,12 @@
 import type { Metadata } from 'next';
 import { FAQS, SERVICE_LIST, SITE_INFO } from '@/data/roofing';
 
+export function getAppUrl(): string {
+  return process.env.APP_URL && process.env.APP_URL !== 'MY_APP_URL'
+    ? process.env.APP_URL.replace(/\/$/, '')
+    : 'http://localhost:3000';
+}
+
 export function buildPageMetadata({
   title,
   description,
@@ -43,10 +49,23 @@ export function buildPageMetadata({
 }
 
 export function getLocalBusinessJsonLd() {
+  const baseUrl = getAppUrl();
   return {
     '@context': 'https://schema.org',
     '@type': 'RoofingContractor',
+    '@id': `${baseUrl}/#organization`,
     name: SITE_INFO.name,
+    url: baseUrl,
+    telephone: SITE_INFO.phoneHref.replace('tel:', ''),
+    email: SITE_INFO.placeholderEmail,
+    image: `${baseUrl}${SITE_INFO.ogImage}`,
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: SITE_INFO.streetNote.split('·')[0].trim(),
+      addressLocality: 'Denver',
+      addressRegion: 'CO',
+      addressCountry: 'US',
+    },
     description:
       'Residential and commercial roofing contractor serving Denver and the Front Range: inspections, replacement, repair, storm damage restoration and premium material systems.',
     areaServed: [
@@ -89,6 +108,7 @@ export function getFaqPageJsonLd() {
 export function getBreadcrumbJsonLd(
   items: Array<{ name: string; item: string }>,
 ) {
+  const baseUrl = getAppUrl();
   return {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -96,7 +116,9 @@ export function getBreadcrumbJsonLd(
       '@type': 'ListItem',
       position: idx + 1,
       name: entry.name,
-      item: entry.item,
+      item: entry.item.startsWith('http')
+        ? entry.item
+        : `${baseUrl}${entry.item === '/' ? '' : entry.item}`,
     })),
   };
 }

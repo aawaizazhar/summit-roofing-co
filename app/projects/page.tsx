@@ -5,7 +5,6 @@ import { ButtonLink } from '@/components/ui/Button';
 import { IconArrowUr } from '@/components/ui/SummitIcons';
 import { PROCESS_PHASES } from '@/data/roofing';
 import { buildPageMetadata, getBreadcrumbJsonLd } from '@/lib/seo';
-import type { ProjectFilter } from '@/types/roofing';
 
 export const metadata = buildPageMetadata({
   title: 'Front Range Roofing Projects',
@@ -14,24 +13,7 @@ export const metadata = buildPageMetadata({
   path: '/projects',
 });
 
-const VALID_FILTERS: ProjectFilter[] = [
-  'all',
-  'residential',
-  'commercial',
-  'restoration',
-];
-
-export default async function ProjectsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ filter?: string }>;
-}) {
-  const { filter } = await searchParams;
-  const initialFilter: ProjectFilter = VALID_FILTERS.includes(
-    filter as ProjectFilter,
-  )
-    ? (filter as ProjectFilter)
-    : 'all';
+export default function ProjectsPage() {
 
   const breadcrumbLd = getBreadcrumbJsonLd([
     { name: 'Home', item: '/' },
@@ -72,7 +54,7 @@ export default async function ProjectsPage({
         </div>
       </section>
 
-      <WorkSection directLinks initialFilter={initialFilter} />
+      <WorkSection directLinks syncUrlFilter />
 
       <section className="section" aria-labelledby="recordsTitle">
         <div className="container">

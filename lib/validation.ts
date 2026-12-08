@@ -1,11 +1,12 @@
+import { REGIONS } from '@/data/regions';
 import {
   INTENTS,
-  PROJECTS,
-  REGIONS,
   SERVED_ZIPS,
-  SERVICES,
+  SERVICE_TITLES,
   SITE_INFO,
-} from '@/data/roofing';
+  VALID_PROJECT_KEYS,
+  VALID_SERVICE_KEYS,
+} from '@/data/site-shell';
 import type {
   CtaFormValues,
   EstimateFormValues,
@@ -79,8 +80,8 @@ export function validateCtaForm(values: CtaFormValues): CtaValidationErrors {
 
 export function getServiceLabel(serviceKey: string): string {
   if (serviceKey === 'not-sure') return 'Not sure yet';
-  if (serviceKey in SERVICES) {
-    return SERVICES[serviceKey as ServiceSlug].title;
+  if (VALID_SERVICE_KEYS.has(serviceKey)) {
+    return SERVICE_TITLES[serviceKey as ServiceSlug];
   }
   return '-';
 }
@@ -158,10 +159,10 @@ export function parseHashRoute(hash: string): ModalRouteState | null {
   const type = parts[0] || '';
   const key = parts[1] || '';
 
-  if (type === 'service' && key in SERVICES) {
+  if (type === 'service' && VALID_SERVICE_KEYS.has(key)) {
     return { type: 'service', key, params };
   }
-  if (type === 'project' && PROJECTS.some((p) => p.key === key)) {
+  if (type === 'project' && VALID_PROJECT_KEYS.has(key)) {
     return { type: 'project', key, params };
   }
   if (type === 'estimate') {
@@ -185,7 +186,8 @@ export function resolveInitialEstimateState(params: Record<string, string>): {
         : 'estimate';
 
   const service =
-    params.service && (params.service in SERVICES || params.service === 'not-sure')
+    params.service &&
+    (VALID_SERVICE_KEYS.has(params.service) || params.service === 'not-sure')
       ? params.service
       : '';
 

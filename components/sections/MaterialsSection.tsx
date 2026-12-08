@@ -97,7 +97,7 @@ export default function MaterialsSection({
                   role="tab"
                   id={`tab-${mat.key}`}
                   aria-selected={isSelected}
-                  aria-controls={`panel-${mat.key}`}
+                  aria-controls={isSelected ? `panel-${mat.key}` : undefined}
                   tabIndex={isSelected ? 0 : -1}
                   onClick={() => {
                     setSelectedMat(mat.key);
@@ -136,7 +136,6 @@ export default function MaterialsSection({
                     width={1200}
                     height={600}
                     sizes="(max-width: 960px) 100vw, 520px"
-                    loading="eager"
                     alt={activeMat.alt}
                   />
                 </div>

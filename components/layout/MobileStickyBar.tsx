@@ -2,7 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
-import { SITE_INFO } from '@/data/roofing';
+import { SITE_INFO } from '@/data/site-shell';
 import { useSite } from '@/components/providers/SiteContext';
 import { ButtonLink } from '@/components/ui/Button';
 import { IconArrowUp, IconPhone } from '@/components/ui/SummitIcons';

@@ -2,8 +2,8 @@
 
 import { usePathname } from 'next/navigation';
 import React, { useEffect, useRef } from 'react';
-import { SECTION_CODES } from '@/data/roofing';
-import { useSite } from '@/components/providers/SiteContext';
+import { SECTION_CODES } from '@/data/site-shell';
+import { useActiveSection } from '@/components/providers/SiteContext';
 
 const ROUTE_SHEETS: Array<[string, [string, string]]> = [
   ['/about', ['01', 'Company & Proof']],
@@ -20,13 +20,14 @@ const ROUTE_SHEETS: Array<[string, [string, string]]> = [
 
 export default function SheetFrame() {
   const pathname = usePathname();
-  const { activeSection } = useSite();
+  const { activeSection } = useActiveSection();
   const markerRef = useRef<SVGCircleElement>(null);
 
   useEffect(() => {
     let raf = 0;
     const updateMarker = () => {
       raf = 0;
+      if (window.innerWidth <= 720) return;
       const doc = document.documentElement;
       const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
       const ratio = Math.max(0, Math.min(1, (window.scrollY || 0) / maxScroll));
@@ -43,7 +44,12 @@ export default function SheetFrame() {
       if (!raf) raf = requestAnimationFrame(updateMarker);
     };
 
-    updateMarker();
+    if ((window.scrollY || 0) > 0 && window.innerWidth > 720) {
+      onScroll();
+    } else if (markerRef.current) {
+      markerRef.current.setAttribute('cx', '2');
+      markerRef.current.setAttribute('cy', '11');
+    }
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
     return () => {

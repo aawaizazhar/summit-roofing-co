@@ -57,9 +57,9 @@ test('Next inspection date adds 3 days cleanly', () => {
 });
 
 test('Email and phone validation', () => {
-  assert.equal(isValidEmail('jordan@example.com'), true);
+  assert.equal(isValidEmail('requester-one@demo-mail.example'), true);
   assert.equal(isValidEmail('invalid-email'), false);
-  assert.equal(isValidPhone('(720) 555-0100'), true);
+  assert.equal(isValidPhone('(303) 555-0101'), true);
   assert.equal(isValidPhone('12345'), false);
 });
 
@@ -84,7 +84,7 @@ test('Estimate form validation flags missing/invalid required fields', () => {
 
   const good = validateEstimateForm({
     name: 'Jordan Hale',
-    email: 'jordan@example.com',
+    email: 'requester-one@demo-mail.example',
     phone: '',
     zip: '80202',
     type: 'Residential',
@@ -114,8 +114,8 @@ test('Inline CTA form validation requires valid phone, email, zip, name', () => 
 
   const good = validateCtaForm({
     name: 'Sarah M.',
-    phone: '720-555-0148',
-    email: 'sarah@example.com',
+    phone: '303-555-0192',
+    email: 'requester-two@demo-mail.example',
     zip: '80209',
     service: 'Roof replacement',
     message: 'Shingle wear',
@@ -127,8 +127,8 @@ test('Summary text and mailto builders include expected fields', () => {
   const text = buildEstimateSummaryText(
     {
       name: 'Jordan Hale',
-      email: 'jordan@example.com',
-      phone: '7205550100',
+      email: 'requester-one@demo-mail.example',
+      phone: '3035550101',
       zip: '80202',
       type: 'Residential',
       service: 'residential',
@@ -144,7 +144,7 @@ test('Summary text and mailto builders include expected fields', () => {
 
   const mailto = buildEstimateMailto({
     name: 'Jordan Hale',
-    email: 'jordan@example.com',
+    email: 'requester-one@demo-mail.example',
     phone: '',
     zip: '80202',
     type: 'Residential',
@@ -153,13 +153,13 @@ test('Summary text and mailto builders include expected fields', () => {
     area: '',
     msg: '',
   });
-  assert.ok(mailto.startsWith('mailto:estimates@summitroofing.example?'));
+  assert.ok(mailto.startsWith('mailto:dispatch@summitroof-demo.example?'));
   assert.ok(mailto.includes('Storm%20Damage%20Restoration'));
 
   const ctaMail = buildCtaMailto({
     name: 'Priya R.',
-    phone: '(720) 555-0199',
-    email: 'priya@example.com',
+    phone: '(303) 555-0199',
+    email: 'requester-three@demo-mail.example',
     zip: '80126',
     service: 'Storm damage',
     message: 'Hail dents',

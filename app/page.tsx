@@ -1,3 +1,4 @@
+import { getFaqPageJsonLd } from '@/lib/seo';
 import AnatomySection from '@/components/sections/AnatomySection';
 import AreasSection from '@/components/sections/AreasSection';
 import CraftSection from '@/components/sections/CraftSection';
@@ -15,8 +16,14 @@ import WorkSection from '@/components/sections/WorkSection';
 import { ChalkDivider } from '@/components/ui/SummitIcons';
 
 export default function HomePage() {
+  const faqJsonLd = getFaqPageJsonLd();
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+      />
       <HeroSection />
       <RibbonSection />
       <CraftSection />

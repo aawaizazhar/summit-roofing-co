@@ -1,53 +1,9 @@
-'use client';
-
-import React, { useEffect, useRef, useState } from 'react';
 import { PROCESS_PHASES } from '@/data/roofing';
-import { isElementInRevealRange } from '@/lib/reveal';
-import { useSite } from '@/components/providers/SiteContext';
-import { Button } from '@/components/ui/Button';
-import { IconClock, IconDoc } from '@/components/ui/SummitIcons';
+import ChalkTimeline from '@/components/ui/ChalkTimeline';
+import SampleReportTriggerButton from '@/components/ui/SampleReportTriggerButton';
+import { IconClock } from '@/components/ui/SummitIcons';
 
 export default function ProcessSection() {
-  const { openSampleReport } = useSite();
-  const timelineRef = useRef<HTMLDivElement>(null);
-  const [drawn, setDrawn] = useState(false);
-
-  useEffect(() => {
-    const el = timelineRef.current;
-    if (!el) return;
-
-    const checkInView = () => {
-      const rect = el.getBoundingClientRect();
-      const vh = window.innerHeight || document.documentElement.clientHeight || 900;
-      if (isElementInRevealRange(rect.top, vh, -20)) {
-        setDrawn(true);
-      }
-    };
-
-    checkInView();
-    if (typeof IntersectionObserver === 'undefined') {
-      window.addEventListener('scroll', checkInView, { passive: true, capture: true });
-      return () => window.removeEventListener('scroll', checkInView, { capture: true });
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setDrawn(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.02, rootMargin: '100px 0px 100px 0px' },
-    );
-
-    observer.observe(el);
-    window.addEventListener('scroll', checkInView, { passive: true, capture: true });
-    return () => {
-      observer.disconnect();
-      window.removeEventListener('scroll', checkInView, { capture: true });
-    };
-  }, []);
-
   return (
     <section className="section" id="process" aria-labelledby="procTitle">
       <div className="container">
@@ -66,10 +22,7 @@ export default function ProcessSection() {
           </p>
         </div>
 
-        <div
-          ref={timelineRef}
-          className={`chalk-timeline${drawn ? ' is-drawn' : ''}`}
-        >
+        <ChalkTimeline>
           <svg
             className="chalk-track"
             viewBox="0 0 1200 14"
@@ -90,20 +43,17 @@ export default function ProcessSection() {
                 <strong>{phase.deliverable}</strong>
                 {phase.hasSampleReport ? (
                   <div style={{ marginTop: 8 }}>
-                    <Button
+                    <SampleReportTriggerButton
+                      label="See a sample report"
                       variant="ghost"
                       size="sm"
-                      onClick={openSampleReport}
-                      icon={<IconDoc />}
-                    >
-                      See a sample report
-                    </Button>
+                    />
                   </div>
                 ) : null}
               </div>
             </div>
           ))}
-        </div>
+        </ChalkTimeline>
 
         <p className="process-note" data-reveal="">
           <IconClock />

@@ -5,14 +5,14 @@ import { usePathname } from 'next/navigation';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   INDEX_NAV_ITEMS,
-  SERVICE_LIST,
+  SERVICE_NAV_LIST,
   SITE_INFO,
-} from '@/data/roofing';
+} from '@/data/site-shell';
 import {
   extractSamePageHash,
   resolveIndexNavTarget,
 } from '@/lib/navigation';
-import { useSite } from '@/components/providers/SiteContext';
+import { useActiveSection, useSite } from '@/components/providers/SiteContext';
 import { ButtonLink } from '@/components/ui/Button';
 import { IconPhone, IconX, SummitLogoMark } from '@/components/ui/SummitIcons';
 
@@ -46,9 +46,8 @@ export default function SiteHeader() {
     setMenuOpen,
     toggleMenu,
     openEstimateSheet,
-    activeSection,
-    setActiveSection,
   } = useSite();
+  const { activeSection, setActiveSection } = useActiveSection();
 
   const [scrolled, setScrolled] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
@@ -65,16 +64,23 @@ export default function SiteHeader() {
     [setMenuOpen],
   );
 
+  const prevPathnameRef = useRef(pathname);
+
   useEffect(() => {
-    let ticking = false;
+    let rafId = 0;
     const updateActive = () => {
-      ticking = false;
+      rafId = 0;
       const y = window.scrollY || 0;
-      const vh = window.innerHeight;
-      const doc = document.documentElement;
-      setScrolled(y > 16);
+      if (y <= 16) {
+        setScrolled(false);
+        if (pathname === '/') setActiveSection('top');
+        return;
+      }
+      setScrolled(true);
 
       if (pathname === '/') {
+        const vh = window.innerHeight;
+        const doc = document.documentElement;
         let current = 'top';
         const pos = y + 150;
         for (const id of SPY_IDS) {
@@ -89,18 +95,23 @@ export default function SiteHeader() {
     };
 
     const requestUpdate = () => {
-      if (!ticking) {
-        ticking = true;
-        requestAnimationFrame(updateActive);
+      if (!rafId) {
+        rafId = requestAnimationFrame(updateActive);
       }
     };
 
-    updateActive();
+    const routeChanged = prevPathnameRef.current !== pathname;
+    prevPathnameRef.current = pathname;
+
+    if (routeChanged || (window.scrollY || 0) > 16) {
+      requestUpdate();
+    }
     window.addEventListener('scroll', requestUpdate, { passive: true });
     window.addEventListener('resize', requestUpdate);
     return () => {
       window.removeEventListener('scroll', requestUpdate);
       window.removeEventListener('resize', requestUpdate);
+      if (rafId) cancelAnimationFrame(rafId);
     };
   }, [pathname, setActiveSection]);
 
@@ -312,6 +323,7 @@ export default function SiteHeader() {
         className={`index-overlay${menuOpen ? ' open' : ''}`}
         id="indexOverlay"
         aria-hidden={!menuOpen}
+        inert={!menuOpen || undefined}
         aria-label="Site index"
         onClick={(e) => {
           const target = e.target as HTMLElement | null;
@@ -369,7 +381,7 @@ export default function SiteHeader() {
             <div>
               <h3>Service specification sheets</h3>
               <div className="index-svc">
-                {SERVICE_LIST.map((svc) => (
+                {SERVICE_NAV_LIST.map((svc) => (
                   <Link
                     key={svc.key}
                     href={`/services/${svc.key}`}

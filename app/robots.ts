@@ -1,10 +1,8 @@
 import type { MetadataRoute } from 'next';
+import { getAppUrl } from '@/lib/seo';
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl =
-    process.env.APP_URL && process.env.APP_URL !== 'MY_APP_URL'
-      ? process.env.APP_URL.replace(/\/$/, '')
-      : 'http://localhost:3000';
+  const baseUrl = getAppUrl();
 
   return {
     rules: {

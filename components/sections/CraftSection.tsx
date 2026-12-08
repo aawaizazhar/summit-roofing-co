@@ -1,15 +1,12 @@
-'use client';
-
-import { usePathname } from 'next/navigation';
-import { useSite } from '@/components/providers/SiteContext';
 import { ButtonLink } from '@/components/ui/Button';
+import EstimateSheetButtonLink from '@/components/ui/EstimateSheetButtonLink';
 import GradedImage from '@/components/ui/GradedImage';
 
-export default function CraftSection() {
-  const pathname = usePathname();
-  const { openEstimateSheet } = useSite();
-  const anatomyHref = pathname === '/' ? '#anatomy' : '/process#anatomy';
-
+export default function CraftSection({
+  anatomyHref = '#anatomy',
+}: {
+  anatomyHref?: string;
+}) {
   return (
     <section className="section" id="craft" aria-labelledby="craftTitle">
       <div className="container">
@@ -60,16 +57,13 @@ export default function CraftSection() {
             Direct references for comparable residential, commercial, and storm
             scopes are arranged with verified past clients during estimating.
           </p>
-          <ButtonLink
+          <EstimateSheetButtonLink
             variant="ghost"
             href="/free-estimate?intent=references"
-            onClick={(e) => {
-              e.preventDefault();
-              openEstimateSheet({ intent: 'references' });
-            }}
+            modalParams={{ intent: 'references' }}
           >
             Request references
-          </ButtonLink>
+          </EstimateSheetButtonLink>
         </div>
       </div>
     </section>

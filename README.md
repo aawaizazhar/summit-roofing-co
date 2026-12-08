@@ -2,7 +2,7 @@
 
 An independent freelance web development portfolio case study representing **Summit Roofing Co.**, a fictional residential and commercial roofing contractor serving Denver and the Colorado Front Range. Designed around the look and clarity of an architectural drawing sheet set (**The Roof Report**), the site helps homeowners and property managers evaluate roof systems, understand inspection standards, compare material lifespans, and prepare documented estimate requests.
 
-> **Fictional Business & Portfolio Disclosure:** This application is an independent design and engineering showcase built strictly for portfolio demonstration. Company registration numbers (`CO-DEN-408291`), insurance details, sample client testimonials, ratings, inspection metrics, crew profiles, installed price bands, dispatch contact lines (`(720) 555-0148`, `estimates@summitroofing.example`), and case study cost figures are illustrative benchmarks for display purposes only and do not represent a licensed contractor or verified business results.
+> **Fictional Business & Portfolio Disclosure:** This application is an independent design and engineering showcase built strictly for portfolio demonstration. Company registration numbers (`CO-DEN-408291`), insurance details, sample client testimonials, ratings, inspection metrics, crew profiles, installed price bands, dispatch contact lines (`(303) 555-0192`, `dispatch@summitroof-demo.example`), and case study cost figures are illustrative benchmarks for display purposes only and do not represent a licensed contractor or verified business results.
 
 ## Table of Contents
 

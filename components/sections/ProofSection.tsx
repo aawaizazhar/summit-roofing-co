@@ -1,5 +1,3 @@
-'use client';
-
 import {
   CREW_MEMBERS,
   DEMO_ACHIEVEMENTS,
@@ -7,8 +5,7 @@ import {
   SAMPLE_TESTIMONIALS,
   SITE_INFO,
 } from '@/data/roofing';
-import { useSite } from '@/components/providers/SiteContext';
-import { ButtonLink } from '@/components/ui/Button';
+import EstimateSheetButtonLink from '@/components/ui/EstimateSheetButtonLink';
 import GradedImage from '@/components/ui/GradedImage';
 import {
   IconCert,
@@ -25,8 +22,6 @@ const CRED_ICONS = {
 } as const;
 
 export default function ProofSection() {
-  const { openEstimateSheet } = useSite();
-
   return (
     <section
       className="section proof"
@@ -97,16 +92,13 @@ export default function ProofSection() {
             Sample homeowner and commercial property references available upon
             estimate request.
           </p>
-          <ButtonLink
+          <EstimateSheetButtonLink
             variant="ghost"
             href="/free-estimate?intent=references"
-            onClick={(e) => {
-              e.preventDefault();
-              openEstimateSheet({ intent: 'references' });
-            }}
+            modalParams={{ intent: 'references' }}
           >
             Request references
-          </ButtonLink>
+          </EstimateSheetButtonLink>
         </div>
 
         <div className="crew-strip">

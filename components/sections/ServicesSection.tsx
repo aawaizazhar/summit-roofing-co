@@ -1,25 +1,33 @@
-'use client';
-
-import Link from 'next/link';
-import React, { useState } from 'react';
 import { SERVICE_LIST, SERVICES, SITE_INFO } from '@/data/roofing';
-import type { ServiceItem } from '@/types/roofing';
-import { useSite } from '@/components/providers/SiteContext';
+import ServicesIndexClient, {
+  type ServiceIndexPreviewItem,
+} from '@/components/sections/ServicesIndexClient';
 import { ButtonLink } from '@/components/ui/Button';
-import GradedImage from '@/components/ui/GradedImage';
-import { IconArrowUr, IconPhone } from '@/components/ui/SummitIcons';
+import EstimateSheetButtonLink from '@/components/ui/EstimateSheetButtonLink';
+import { IconPhone } from '@/components/ui/SummitIcons';
+
+const REGULAR_SERVICES: ServiceIndexPreviewItem[] = SERVICE_LIST.filter(
+  (s) => s.key !== 'storm',
+).map((s) => ({
+  key: s.key,
+  code: s.code,
+  title: s.title,
+  shortDesc: s.shortDesc,
+  desc: s.desc,
+  timeline: s.timeline,
+  materials: s.materials,
+  img: s.img,
+  width: s.width,
+  height: s.height,
+  alt: s.alt,
+}));
 
 export default function ServicesSection({
   directLinks = false,
 }: {
   directLinks?: boolean;
 }) {
-  const { openServiceSheet } = useSite();
-  const regularServices = SERVICE_LIST.filter((s) => s.key !== 'storm');
   const storm = SERVICES.storm;
-  const [hoveredService, setHoveredService] = useState<ServiceItem>(
-    regularServices[0],
-  );
 
   return (
     <section className="section" id="services" aria-labelledby="svcTitle">
@@ -39,77 +47,10 @@ export default function ServicesSection({
           </p>
         </div>
 
-        <div className="services-index-layout">
-          <div className="svc-list">
-            {regularServices.map((svc) => {
-              const isActive = hoveredService.key === svc.key;
-              return (
-                <Link
-                  key={svc.key}
-                  href={`/services/${svc.key}`}
-                  className={`svc-row${isActive ? ' active' : ''}`}
-                  onMouseEnter={() => setHoveredService(svc)}
-                  onFocus={() => setHoveredService(svc)}
-                  onClick={
-                    directLinks
-                      ? undefined
-                      : (e) => {
-                          e.preventDefault();
-                          openServiceSheet(svc.key);
-                        }
-                  }
-                >
-                  <span className="svc-code">{svc.code}</span>
-                  <div>
-                    <h3>{svc.title}</h3>
-                    <p>{svc.shortDesc}</p>
-                  </div>
-                  <span className="svc-action-tag">
-                    Open sheet <IconArrowUr />
-                  </span>
-                </Link>
-              );
-            })}
-          </div>
-
-          <aside className="svc-preview-card" aria-live="polite">
-            <div className="svc-preview-media">
-              {/* Replace with verified client project photograph for selected roofing scope */}
-              <GradedImage
-                src={hoveredService.img}
-                width={hoveredService.width}
-                height={hoveredService.height}
-                sizes="420px"
-                alt={hoveredService.alt}
-              />
-            </div>
-            <div className="svc-preview-meta">
-              <span className="sheet-tag">
-                <b>{hoveredService.code}</b> Specification preview
-              </span>
-              <h3 style={{ marginTop: 4 }}>{hoveredService.title}</h3>
-              <p style={{ color: 'var(--ink-muted)', fontSize: '0.88rem' }}>
-                {hoveredService.desc}
-              </p>
-              <div
-                style={{
-                  marginTop: 8,
-                  paddingTop: 10,
-                  borderTop: '1px solid var(--rule)',
-                  display: 'grid',
-                  gap: 4,
-                }}
-              >
-                <span>
-                  <strong>Timeline:</strong> {hoveredService.timeline}
-                </span>
-                <span>
-                  <strong>Systems:</strong> {hoveredService.materials}
-                </span>
-              </div>
-            </div>
-          </aside>
-        </div>
+        <ServicesIndexClient
+          services={REGULAR_SERVICES}
+          directLinks={directLinks}
+        />
 
         <div className="svc-storm-callout" data-reveal="">
           <div>
@@ -141,21 +82,15 @@ export default function ServicesSection({
               >
                 Call {SITE_INFO.phoneDisplay}
               </ButtonLink>
-              <ButtonLink
+              <EstimateSheetButtonLink
                 variant="ghost"
                 inverse
                 href={`/services/${storm.key}`}
-                onClick={
-                  directLinks
-                    ? undefined
-                    : (e) => {
-                        e.preventDefault();
-                        openServiceSheet(storm.key);
-                      }
-                }
+                serviceKey={storm.key}
+                directLinks={directLinks}
               >
                 Open storm scope sheet
-              </ButtonLink>
+              </EstimateSheetButtonLink>
             </div>
           </div>
 

@@ -59,7 +59,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <CraftSection />
+      <CraftSection anatomyHref="/process#anatomy" />
       <ProofSection />
 
       <section

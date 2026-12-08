@@ -1,61 +1,20 @@
-'use client';
-
-import React, { useState } from 'react';
-import { ANATOMY_LAYERS, SITE_INFO } from '@/data/roofing';
-import { useSite } from '@/components/providers/SiteContext';
-import { ButtonLink } from '@/components/ui/Button';
+import { ANATOMY_LAYERS } from '@/data/roofing';
+import { SITE_INFO } from '@/data/site-shell';
+import HeroInteractiveStage from '@/components/sections/HeroInteractiveStage';
+import EstimateSheetButtonLink from '@/components/ui/EstimateSheetButtonLink';
 import GradedImage from '@/components/ui/GradedImage';
 
-const HERO_CALLOUTS = [
-  {
-    key: 'ridge',
-    code: 'D-01 / L-05',
-    title: 'Ridge vent',
-    note:
-      'Exhaust at the peak so warm, moist attic air leaves continuously.',
-    fullNote: ANATOMY_LAYERS.find((l) => l.key === 'ridge')?.spec ?? '',
-    posStyle: { top: '4%', left: '53%' },
-    linePath: 'M 600 8 L 636 28',
-    dot: { cx: 600, cy: 8 },
-  },
-  {
-    key: 'ice',
-    code: 'D-02 / L-03',
-    title: 'Ice & water shield',
-    note:
-      'Self-adhering membrane at eaves and valleys to stop freeze-thaw backup.',
-    fullNote: ANATOMY_LAYERS.find((l) => l.key === 'ice')?.spec ?? '',
-    posStyle: { top: '6%', left: '2%' },
-    linePath: 'M 196 130 L 245 278',
-    dot: { cx: 245, cy: 278 },
-  },
-  {
-    key: 'flashing',
-    code: 'D-03 / L-04',
-    title: 'Flashing',
-    note:
-      'Formed metal at walls, valleys, and ridges where transitions meet weather.',
-    fullNote: ANATOMY_LAYERS.find((l) => l.key === 'flashing')?.spec ?? '',
-    posStyle: { top: '8%', right: '2%' },
-    linePath: 'M 980 120 L 748 196',
-    dot: { cx: 748, cy: 196 },
-  },
-  {
-    key: 'vent',
-    code: 'D-04 / L-06',
-    title: 'Intake ventilation',
-    note: 'Continuous soffit airflow feeding ridge exhaust to keep decking dry.',
-    fullNote: ANATOMY_LAYERS.find((l) => l.key === 'vent')?.spec ?? '',
-    posStyle: { bottom: '8%', left: '2%' },
-    linePath: 'M 215 456 L 348 352',
-    dot: { cx: 348, cy: 352 },
-  },
-];
+const MOBILE_CALLOUT_LEGEND = [
+  { key: 'ridge', code: 'D-01 / L-05', title: 'Ridge vent' },
+  { key: 'ice', code: 'D-02 / L-03', title: 'Ice & water shield' },
+  { key: 'flashing', code: 'D-03 / L-04', title: 'Flashing' },
+  { key: 'vent', code: 'D-04 / L-06', title: 'Intake ventilation' },
+].map((item) => ({
+  ...item,
+  fullNote: ANATOMY_LAYERS.find((l) => l.key === item.key)?.spec ?? '',
+}));
 
 export default function HeroSection() {
-  const { openEstimateSheet, openProjectSheet } = useSite();
-  const [activeCallout, setActiveCallout] = useState<string>('ridge');
-
   return (
     <section
       className="hero"
@@ -84,38 +43,25 @@ export default function HeroSection() {
           </p>
 
           <div className="hero-cta-row">
-            <ButtonLink
-              variant="primary"
-              href="/free-estimate"
-              onClick={(e) => {
-                e.preventDefault();
-                openEstimateSheet();
-              }}
-            >
+            <EstimateSheetButtonLink variant="primary" href="/free-estimate">
               Request a Free Estimate
-            </ButtonLink>
+            </EstimateSheetButtonLink>
 
-            <ButtonLink
+            <EstimateSheetButtonLink
               variant="secondary"
               href="/free-estimate?intent=inspection"
-              onClick={(e) => {
-                e.preventDefault();
-                openEstimateSheet({ intent: 'inspection' });
-              }}
+              modalParams={{ intent: 'inspection' }}
             >
               Schedule an inspection
-            </ButtonLink>
+            </EstimateSheetButtonLink>
 
-            <ButtonLink
+            <EstimateSheetButtonLink
               variant="ghost"
               href="/projects/meridian"
-              onClick={(e) => {
-                e.preventDefault();
-                openProjectSheet('meridian');
-              }}
+              projectKey="meridian"
             >
               Inspect reference roof
-            </ButtonLink>
+            </EstimateSheetButtonLink>
           </div>
         </div>
 
@@ -128,7 +74,7 @@ export default function HeroSection() {
             <span>Eave Right</span>
           </div>
 
-          <div className="hero-canvas">
+          <HeroInteractiveStage>
             <div className="hero-gable-mask">
               {/* Replace with verified Denver residential gable roof installation photography before launch */}
               <GradedImage
@@ -142,58 +88,13 @@ export default function HeroSection() {
                 alt="Custom Denver residence viewed straight-on with dark charcoal standing-seam metal roof, cedar soffits, and copper gable flashing"
               />
             </div>
-
-            <svg
-              className="hero-svg-overlay"
-              viewBox="0 0 1200 600"
-              preserveAspectRatio="none"
-              aria-hidden="true"
-            >
-              <path
-                className="hero-roof-trace"
-                d="M 0 225 L 600 0 L 1200 225"
-              />
-              {HERO_CALLOUTS.map((c) => (
-                <g key={c.key}>
-                  <path className="hero-leader-path" d={c.linePath} />
-                  <circle
-                    cx={c.dot.cx}
-                    cy={c.dot.cy}
-                    r={activeCallout === c.key ? 7 : 5}
-                    fill="#C5391B"
-                    stroke="#FAF9F6"
-                    strokeWidth="2"
-                  />
-                </g>
-              ))}
-            </svg>
-
-            {HERO_CALLOUTS.map((callout) => (
-              <button
-                key={callout.key}
-                type="button"
-                className={`hero-callout${activeCallout === callout.key ? ' active' : ''}`}
-                style={callout.posStyle as React.CSSProperties}
-                onMouseEnter={() => setActiveCallout(callout.key)}
-                onFocus={() => setActiveCallout(callout.key)}
-                onClick={() => {
-                  setActiveCallout(callout.key);
-                  const anatomy = document.getElementById('anatomy');
-                  if (anatomy) anatomy.scrollIntoView({ behavior: 'smooth' });
-                }}
-              >
-                <em>{callout.code}</em>
-                <strong>{callout.title}</strong>
-                <span>{callout.note}</span>
-              </button>
-            ))}
-          </div>
+          </HeroInteractiveStage>
 
           <div
             className="hero-legend-mobile"
             aria-label="Annotated roof drawing callout legend"
           >
-            {HERO_CALLOUTS.map((callout) => (
+            {MOBILE_CALLOUT_LEGEND.map((callout) => (
               <div className="hero-legend-item" key={callout.key}>
                 <em>{callout.code}</em>
                 <strong>{callout.title}</strong>

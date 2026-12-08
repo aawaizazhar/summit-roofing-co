@@ -1,14 +1,13 @@
 import type { Metadata, Viewport } from 'next';
 import { Archivo, IBM_Plex_Mono, Source_Serif_4 } from 'next/font/google';
-import Script from 'next/script';
 import React from 'react';
-import { SITE_INFO } from '@/data/roofing';
-import { getFaqPageJsonLd, getLocalBusinessJsonLd } from '@/lib/seo';
+import { SITE_INFO } from '@/data/site-shell';
+import { getAppUrl, getLocalBusinessJsonLd } from '@/lib/seo';
 import MobileStickyBar from '@/components/layout/MobileStickyBar';
 import PageTransition from '@/components/layout/PageTransition';
 import SheetFrame from '@/components/layout/SheetFrame';
 import SiteFooter from '@/components/layout/SiteFooter';
-import ModalRoot from '@/components/modals/ModalRoot';
+import ModalGateway from '@/components/modals/ModalGateway';
 import SiteHeader from '@/components/navigation/SiteHeader';
 import { SiteProvider } from '@/components/providers/SiteContext';
 import './globals.css';
@@ -16,14 +15,14 @@ import './globals.css';
 const archivo = Archivo({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700', '800'],
-  style: ['normal', 'italic'],
+  style: ['normal'],
   variable: '--font-archivo',
   display: 'swap',
 });
 
 const sourceSerif = Source_Serif_4({
   subsets: ['latin'],
-  weight: ['400', '500', '600'],
+  weight: ['400'],
   style: ['normal', 'italic'],
   variable: '--font-serif',
   display: 'swap',
@@ -31,16 +30,13 @@ const sourceSerif = Source_Serif_4({
 
 const ibmPlexMono = IBM_Plex_Mono({
   subsets: ['latin'],
-  weight: ['400', '500', '600'],
+  weight: ['400', '600'],
   style: ['normal'],
   variable: '--font-mono',
   display: 'swap',
 });
 
-const appUrl =
-  process.env.APP_URL && process.env.APP_URL !== 'MY_APP_URL'
-    ? process.env.APP_URL
-    : 'http://localhost:3000';
+const appUrl = getAppUrl();
 
 export const viewport: Viewport = {
   themeColor: '#13171A',
@@ -89,30 +85,18 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   const localBusinessJsonLd = getLocalBusinessJsonLd();
-  const faqJsonLd = getFaqPageJsonLd();
 
   return (
-    /* suppressHydrationWarning avoids a mismatch when the pre-paint script adds .js to <html> */
     <html
       lang="en"
       className={`${archivo.variable} ${sourceSerif.variable} ${ibmPlexMono.variable}`}
       suppressHydrationWarning
     >
       <head>
-        <Script
-          id="summit-js"
-          strategy="beforeInteractive"
-        >{`document.documentElement.classList.add('js','js-enabled');`}</Script>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify(localBusinessJsonLd),
-          }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(faqJsonLd),
           }}
         />
       </head>
@@ -128,7 +112,7 @@ export default function RootLayout({
           </main>
           <SiteFooter />
           <MobileStickyBar />
-          <ModalRoot />
+          <ModalGateway />
         </SiteProvider>
       </body>
     </html>

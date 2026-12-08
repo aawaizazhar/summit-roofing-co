@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import React, { useEffect, useRef, useState } from 'react';
-import { INTENTS, SERVICE_LIST, SITE_INFO } from '@/data/roofing';
+import { INTENTS, SERVICE_NAV_LIST, SITE_INFO } from '@/data/site-shell';
 import {
   buildEstimateMailto,
   buildEstimateSummaryText,
@@ -31,11 +31,15 @@ import {
 
 interface EstimateFlowProps {
   initialParams?: Record<string, string>;
+  syncedParams?: Record<string, string>;
+  syncedKey?: string;
   standalone?: boolean;
 }
 
 export default function EstimateFlow({
   initialParams = {},
+  syncedParams,
+  syncedKey,
   standalone = false,
 }: EstimateFlowProps) {
   const { showToast, closeModal } = useSite();
@@ -57,6 +61,22 @@ export default function EstimateFlow({
   const [files, setFiles] = useState<AttachedPhoto[]>([]);
   const [photoError, setPhotoError] = useState('');
   const [copied, setCopied] = useState(false);
+
+  const [prevSyncedKey, setPrevSyncedKey] = useState<string | undefined>(
+    syncedKey,
+  );
+  if (syncedKey !== undefined && syncedKey !== prevSyncedKey) {
+    setPrevSyncedKey(syncedKey);
+    const nextResolved = resolveInitialEstimateState(syncedParams || {});
+    setStep('form');
+    setValues((prev) => ({
+      ...prev,
+      zip: nextResolved.zip,
+      type: nextResolved.type,
+      service: nextResolved.service,
+      intent: nextResolved.intent,
+    }));
+  }
 
   const filesRef = useRef<AttachedPhoto[]>([]);
   useEffect(() => {
@@ -322,7 +342,7 @@ export default function EstimateFlow({
             id="ef-email"
             type="email"
             autoComplete="email"
-            placeholder="you@example.com"
+            placeholder="homeowner@demo-mail.example"
             value={values.email}
             className={errors.email ? 'err' : undefined}
             aria-invalid={errors.email ? 'true' : undefined}
@@ -344,7 +364,7 @@ export default function EstimateFlow({
             id="ef-phone"
             type="tel"
             autoComplete="tel"
-            placeholder="(720) 555-0100"
+            placeholder="(303) 555-0101"
             value={values.phone}
             onChange={(e) => handleFieldChange('phone', e.target.value)}
           />
@@ -404,7 +424,7 @@ export default function EstimateFlow({
             <option value="" disabled>
               Select a service
             </option>
-            {SERVICE_LIST.map((svc) => (
+            {SERVICE_NAV_LIST.map((svc) => (
               <option key={svc.key} value={svc.key}>
                 {svc.title}
               </option>

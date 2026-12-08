@@ -286,6 +286,11 @@
   position: relative;
 }
 
+.section:not(#services):not(.page-hero + .section) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 560px;
+}
+
 .tar-sheet {
   background: var(--tar);
   color: var(--chalk-text);
@@ -368,7 +373,7 @@
   color: var(--verdigris);
   font-style: italic;
   font-family: var(--fs);
-  font-weight: 500;
+  font-weight: 400;
 }
 
 .tar-sheet .em-verdigris {
@@ -379,7 +384,7 @@
   color: var(--copper-ink);
   font-style: italic;
   font-family: var(--fs);
-  font-weight: 500;
+  font-weight: 400;
 }
 
 .tar-sheet .em-copper {
@@ -763,8 +768,7 @@
   right: calc(var(--frame-pad) + var(--sbw));
   height: var(--header-h);
   z-index: 120;
-  background: rgba(244, 243, 238, 0.94);
-  backdrop-filter: blur(8px);
+  background: rgba(244, 243, 238, 0.97);
   border-bottom: 1px solid var(--rule);
   transition:
     background-color var(--dur-fast) var(--ease-sheet),
@@ -946,11 +950,14 @@
   position: fixed;
   inset: 0;
   background: rgba(12, 16, 19, 0.68);
-  backdrop-filter: blur(4px);
   opacity: 0;
   transition: opacity 320ms ease;
   z-index: -1;
   pointer-events: none;
+}
+
+.index-overlay.open::before {
+  backdrop-filter: blur(4px);
 }
 
 .index-overlay.open {
@@ -2816,6 +2823,19 @@
   margin-bottom: 12px;
 }
 
+.price-table-wrap .cmp-table {
+  min-width: 0;
+}
+
+.price-table-wrap .cmp-table th,
+.price-table-wrap .cmp-table td {
+  padding: 12px 14px;
+}
+
+.price-table-wrap .cmp-table td:nth-child(2) {
+  white-space: nowrap;
+}
+
 /* Areas Survey Plat */
 .areas-grid {
   display: grid;
@@ -3274,6 +3294,8 @@
   padding-top: clamp(48px, 6vw, 84px);
   padding-bottom: clamp(78px, 8vw, 60px);
   border-top: 1px solid var(--rule-dark);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 520px;
 }
 
 .footer-word {
@@ -3615,19 +3637,6 @@
 .report-photo-cap p {
   margin: 0;
   font-size: 0.8125rem;
-  color: var(--ink-muted);
-}
-
-.photo-slot {
-  min-height: 110px;
-  border: 1px dashed var(--rule-strong);
-  background: var(--chalk);
-  display: grid;
-  place-items: center;
-  text-align: center;
-  padding: 14px;
-  font-family: var(--fm);
-  font-size: 0.75rem;
   color: var(--ink-muted);
 }
 
@@ -4039,7 +4048,7 @@
 }
 
 /* Progressive scroll accent (always legible at opacity 1; subtle non-hiding settle) */
-html.js [data-reveal] {
+[data-reveal] {
   opacity: 1;
   transform: none;
 }
@@ -4053,9 +4062,33 @@ html.js [data-reveal] {
   }
 }
 
-html.js [data-reveal].revealed {
+[data-reveal].revealed {
   opacity: 1;
   animation: sheetRevealSettle 320ms var(--ease-sheet) var(--rd, 0ms) backwards;
+}
+
+[data-stagger] > [data-reveal]:nth-child(2) {
+  --rd: 60ms;
+}
+
+[data-stagger] > [data-reveal]:nth-child(3) {
+  --rd: 120ms;
+}
+
+[data-stagger] > [data-reveal]:nth-child(4) {
+  --rd: 180ms;
+}
+
+[data-stagger] > [data-reveal]:nth-child(5) {
+  --rd: 240ms;
+}
+
+[data-stagger] > [data-reveal]:nth-child(6) {
+  --rd: 300ms;
+}
+
+[data-stagger] > [data-reveal]:nth-child(n + 7) {
+  --rd: 320ms;
 }
 
 /* 15. Responsive & Reduced Motion
@@ -4238,6 +4271,47 @@ html.js [data-reveal].revealed {
   .faq-directory-grid {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  .price-table-wrap .cmp-table {
+    font-size: 0.82rem;
+  }
+
+  .price-table-wrap .cmp-table th,
+  .price-table-wrap .cmp-table td {
+    padding: 10px;
+  }
+
+  .price-table-wrap .cmp-table td:nth-child(2) {
+    white-space: normal;
+  }
+
+  .svc-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 12px;
+    align-items: center;
+    padding: 18px 8px;
+  }
+
+  .svc-row:hover,
+  .svc-row.active {
+    padding-left: 10px;
+  }
+
+  .svc-code {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .svc-action-tag {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  .svc-row > div {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -4255,8 +4329,8 @@ html.js [data-reveal].revealed {
   .chalk-track path {
     stroke-dashoffset: 0 !important;
   }
-  html.js [data-reveal],
-  html.js [data-reveal].revealed {
+  [data-reveal],
+  [data-reveal].revealed {
     opacity: 1 !important;
     transform: none !important;
     animation: none !important;
