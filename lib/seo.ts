@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
 import { FAQS, SERVICE_LIST, SITE_INFO } from '@/data/roofing';
 
+const DEFAULT_APP_URL = 'https://summit-roofing-co-liard.vercel.app';
+
 export function getAppUrl(): string {
   return process.env.APP_URL && process.env.APP_URL !== 'MY_APP_URL'
     ? process.env.APP_URL.replace(/\/$/, '')
-    : 'http://localhost:3000';
+    : DEFAULT_APP_URL;
 }
 
 export function buildPageMetadata({

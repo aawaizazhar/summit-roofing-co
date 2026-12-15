@@ -53,6 +53,9 @@ export const metadata: Metadata = {
   alternates: {
     canonical: '/',
   },
+  verification: {
+    google: 'WFrBTXi81XWT7n8UJNtVou2zH0epqAJqsmem3Z7y3S4',
+  },
   icons: {
     icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Crect width='44' height='44' fill='%2313171A'/%3E%3Cpath d='M4 28 L22 14 L40 28' stroke='%23DC8252' stroke-width='3.5' fill='none'/%3E%3Cpath d='M6 34 H38' stroke='%2372C2B2' stroke-width='2'/%3E%3C/svg%3E",
   },
